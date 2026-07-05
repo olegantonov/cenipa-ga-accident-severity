@@ -30,6 +30,12 @@ def norm_num(n):
     return f"{m.group(1)}-{int(m.group(2)):03d}/CENIPA/{m.group(3)}" if m else ""
 
 
+def ano_num(n):
+    """ano do número de relatório normalizado, ou None"""
+    nn = norm_num(n)
+    return nn.rsplit("/", 1)[-1] if nn else None
+
+
 def norm_mat(m):
     return re.sub(r"[^A-Z0-9]", "", (m or "").upper())
 
@@ -125,6 +131,7 @@ def main():
 
     linhas, metodos = [], defaultdict(int)
     fora = 0
+    mislink = 0
     for arq, h in horas.items():
         if h["h_total"] is None:
             continue
@@ -136,6 +143,15 @@ def main():
         if not cod:
             continue
         o = oco[cod]
+        # guard de linkage: matches por matrícula (mat+data/mat+ano/mat_unico) podem
+        # casar um relatório antigo a uma ocorrência mais recente que reusa a matrícula,
+        # herdando covariáveis erradas. Rejeita quando o ANO do número do relatório do
+        # arquivo difere do ano do número da ocorrência casada (ambos conhecidos).
+        if metodo != "numero":
+            ya, yo = ano_num(rm.get("numero")), ano_num(o.get("divulgacao_relatorio_numero"))
+            if ya and yo and ya != yo:
+                mislink += 1
+                continue
         if (a["aeronave_tipo_equipamento"] != "AVIÃO" or
                 a["aeronave_tipo_operacao"] not in GA_OPS or
                 o["ocorrencia_classificacao"] != "ACIDENTE"):
@@ -185,7 +201,7 @@ def main():
 
     nfat = sum(l["fatal"] for l in linhas)
     anos = sorted(l["ano_ocorrencia"] for l in linhas if l["ano_ocorrencia"])
-    print(f"Métodos de join: {dict(metodos)} | fora de escopo: {fora}")
+    print(f"Métodos de join: {dict(metodos)} | fora de escopo: {fora} | mislinks descartados: {mislink}")
     print(f">>> N analítico (GA aviões, acidente, com horas): {len(linhas)}")
     print(f"    fatais: {nfat} ({100*nfat//len(linhas)}%) | não-fatais: {len(linhas)-nfat}")
     print(f"    período: {anos[0]}–{anos[-1]}")

@@ -2,7 +2,7 @@
 
 Uma linha por **aeronave-acidente** da **aviação geral brasileira (aviões)**, período
 **2007–2024** (dados abertos atualizados do CENIPA, 2007–2025).
-N = 824 acidentes (197 fatais / 627 não-fatais).
+N = 819 acidentes (195 fatais / 624 não-fatais).
 
 Construído por `montar_dataset_v2.py` unindo `horas_voo.json` (experiência do PIC extraída
 dos PDFs) às covariáveis estruturadas dos dados abertos atualizados:

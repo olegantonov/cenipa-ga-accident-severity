@@ -12,7 +12,6 @@ SLIDES_AULAS/
 # ---- Ambiente / sensível ----
 .venv/
 .browser_profile/
-.claude/
 *.env
 .env
 

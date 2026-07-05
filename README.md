@@ -15,11 +15,12 @@ the de-identified analytic dataset, the figures, and the manuscript.
 
 ## Key findings
 
-- Among **824** GA airplane accidents (197 fatal, 23.9%), **total** PIC flight
+- Among **819** GA airplane accidents (195 fatal, 23.8%), **total** PIC flight
   hours were **not** associated with accident fatality (adjusted OR 0.91 per
-  ln-hour, 95% CI 0.82–1.02), with **no "killing-zone" nonlinearity**.
+  ln-hour, 95% CI 0.83–1.01), with **no "killing-zone" nonlinearity**.
 - Experience **specific to the accident aircraft type** was protective
-  (OR 0.81 per ln-hour, 95% CI 0.72–0.92, p = 0.001).
+  (OR 0.82 per ln-hour, 95% CI 0.72–0.93, p = 0.002), though this signal
+  attenuated under multiple imputation of its 32% missing values.
 - Severity was dominated by **flight phase** (cruise/manoeuvre ≫ approach/landing)
   and **type of operation** (agricultural/instruction less lethal than private).
 - Accidents with **human contributing factors** were ~4× as lethal (40% vs 10%).
@@ -114,13 +115,6 @@ See [`CITATION.cff`](CITATION.cff). The manuscript bibliography is in
   [`CC-BY-4.0.md`](CC-BY-4.0.md).
 - **Underlying CENIPA CSVs**: Brazilian government open data (public).
 
-## Use of generative AI
-
-Code, data-extraction pipeline, statistical scripting and language editing were
-developed with the assistance of a large language model (Anthropic Claude). All
-outputs were reviewed and validated by the author, who takes full responsibility
-for the content. This disclosure is also included in the manuscript.
-
 ## Author
 
-**Daniel Marques** — Admin@danielmarques.org · GitHub [@olegantonov](https://github.com/olegantonov)
+**Daniel Marques** — Universidade de Brasília (UnB) — daniel.guilherme@aluno.unb.br · GitHub [@olegantonov](https://github.com/olegantonov)

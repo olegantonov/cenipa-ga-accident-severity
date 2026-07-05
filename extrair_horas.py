@@ -33,11 +33,12 @@ ROWS = [
     ("total", r"Totais"),
     ("total_30d", r"Totais,?\s*nos\s*[úu]ltimos\s*30\s*dias"),
     ("total_24h", r"Totais,?\s*nas\s*[úu]ltimas\s*24\s*horas"),
-    ("tipo", r"Neste\s*tipo\s*de\s*aeronave"),
-    ("tipo_30d", r"Neste\s*tipo,?\s*nos\s*[úu]ltimos\s*30\s*dias"),
-    ("tipo_24h", r"Neste\s*tipo,?\s*nas\s*[úu]ltimas\s*24\s*horas"),
+    # formulários FORMRF recentes usam "Neste modelo de aeronave"; antigos, "Neste tipo"
+    ("tipo", r"Neste\s*(?:tipo|modelo)\s*(?:de\s*)?aeronave"),
+    ("tipo_30d", r"Neste\s*(?:tipo|modelo),?\s*nos\s*[úu]ltimos\s*30\s*dias"),
+    ("tipo_24h", r"Neste\s*(?:tipo|modelo),?\s*nas\s*[úu]ltimas\s*24\s*horas"),
 ]
-ROW_LABELS_RE = re.compile(r"^(Totais|Neste\s*tipo)", re.I)
+ROW_LABELS_RE = re.compile(r"^(Totais|Neste\s*(?:tipo|modelo))", re.I)
 # prioridade para identificar a coluna do PIC entre os cabeçalhos
 PIC_PRIORITY = ["PIC", "PILOTO EM COMANDO", "COMANDANTE", "CMTE", "PILOTO", "PILOTA",
                 "INSTRUTOR", "CONDUTOR", "PILOTO EM INSTRUÇÃO"]

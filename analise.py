@@ -27,6 +27,24 @@ FIG = BASE / "figuras"; FIG.mkdir(exist_ok=True)
 OUT = []   # linhas do resultados.md
 def w(*a): OUT.append(" ".join(str(x) for x in a)); print(*a)
 
+def fit_cl(formula, data):
+    """Logística com erro-padrão robusto por cluster de acidente (codigo_ocorrencia).
+    Acidentes com 2 aeronaves geram 2 linhas não-independentes; o cluster corrige
+    os IC/p sem descartar dados."""
+    return smf.logit(formula, data=data).fit(
+        cov_type="cluster", cov_kwds={"groups": data["codigo_ocorrencia"]}, disp=0)
+
+def imp_bounds(cols, ranges):
+    """min/max por feature p/ IterativeImputer: limita colunas-alvo às faixas
+    observadas. Sem isso, o draw posterior do BayesianRidge explode em variáveis com
+    muito missing (ex.: in-type 32%), inflando a variância e diluindo o coeficiente
+    artificialmente para OR≈1 com IC falso-estreito."""
+    import numpy as _np
+    lo = _np.full(len(cols), -_np.inf); hi = _np.full(len(cols), _np.inf)
+    for col, (a, b) in ranges.items():
+        j = cols.index(col); lo[j] = a; hi[j] = b
+    return lo, hi
+
 plt.rcParams.update({"figure.dpi": 130, "savefig.dpi": 300, "font.size": 10,
                      "axes.grid": True, "grid.alpha": .3, "axes.axisbelow": True})
 
@@ -67,11 +85,18 @@ w(f"Com h_total: {df.h_total.notna().sum()} | com h_tipo: {df.h_tipo.notna().sum
 # ---------- Tabela 1: características por desfecho ----------
 w("## Tabela 1 — Características por desfecho (fatal vs não-fatal)\n")
 def lin_cat(var, label):
-    w(f"**{label}**")
+    """Tabela 1 (col.): n (%coluna) em cada desfecho + χ² p para a variável."""
     ct = pd.crosstab(df[var], df.fatal)
+    nf_tot = int(ct.get(0, pd.Series(dtype=int)).sum())
+    fa_tot = int(ct.get(1, pd.Series(dtype=int)).sum())
+    try:
+        p = stats.chi2_contingency(ct.values)[1]
+    except Exception:
+        p = float("nan")
+    w(f"**{label}** — não-fatal n={nf_tot}, fatal n={fa_tot} | χ² p={p:.3f}")
     for idx, row in ct.iterrows():
-        nf, fa = row.get(0, 0), row.get(1, 0); tot = nf + fa
-        w(f"  - {idx}: n={tot} | fatal {fa} ({100*fa/tot:.0f}%)")
+        nf, fa = int(row.get(0, 0)), int(row.get(1, 0))
+        w(f"  - {idx}: não-fatal {nf} ({100*nf/nf_tot:.0f}%) | fatal {fa} ({100*fa/fa_tot:.0f}%)")
     w("")
 def lin_num(var, label):
     a = df.loc[df.fatal == 1, var].dropna(); b = df.loc[df.fatal == 0, var].dropna()
@@ -98,10 +123,13 @@ w("")
 # ---------- Regressão logística primária ----------
 w("## Modelo logístico multivariável (desfecho: fatal)\n")
 d = df.dropna(subset=["log_h", "operacao", "fase_g", "motor", "ano"]).copy()
+hh = df[df["h_total"].notna()]
+w(f"Quedas (primário): {len(hh)} com h_total; sem operação válida={hh['operacao'].isna().sum()}, "
+  f"sem motor={hh['motor'].isna().sum()}, sem ano={hh['ano'].isna().sum()} → N={len(d)}")
 w(f"N complete-case: {len(d)} | eventos: {d.fatal.sum()}")
 f_main = ("fatal ~ log_h + C(operacao, Treatment('PRIVADA')) + C(fase_g) "
           "+ C(motor) + bimotor + ano")
-m = smf.logit(f_main, data=d).fit(disp=0)
+m = fit_cl(f_main, d)
 
 def tabela_or(model, titulo):
     w(f"\n### {titulo}")
@@ -153,21 +181,32 @@ w("→ " + ("há evidência de não-linearidade" if p_nl < 0.05 else "sem evidê
 
 # ---------- modelo secundário: HORAS NO TIPO (achado-chave) ----------
 w("\n## Modelo secundário — experiência NO TIPO de aeronave\n")
+ht = df[df["h_tipo"].notna()]
+w(f"Quedas (in-type): {len(ht)} com h_tipo; sem operação válida={ht['operacao'].isna().sum()}, "
+  f"sem motor={ht['motor'].isna().sum()}, sem ano={ht['ano'].isna().sum()} → "
+  f"N={len(df.dropna(subset=['h_tipo','operacao','fase_g','motor','ano']))}")
+w("Missing in-type por operação (relevante p/ limitação de falta diferencial):")
+for op in op_keep:
+    s = df[df.operacao == op]
+    w(f"  - {op}: {100*s['h_tipo'].isna().mean():.0f}% missing (n={len(s)})")
+w("")
 ds = df.dropna(subset=["h_tipo", "operacao", "fase_g", "motor", "ano"]).copy()
 ds["log_htipo"] = np.log(ds["h_tipo"] + 1)
-ms = smf.logit("fatal ~ log_htipo + C(operacao, Treatment('PRIVADA')) + C(fase_g) "
-               "+ C(motor) + bimotor + ano", data=ds).fit(disp=0)
+ms = fit_cl("fatal ~ log_htipo + C(operacao, Treatment('PRIVADA')) + C(fase_g) "
+            "+ C(motor) + bimotor + ano", ds)
 or_t = np.exp(ms.params["log_htipo"]); ci_t = np.exp(ms.conf_int().loc["log_htipo"])
 w(f"N={len(ds)} | eventos={ds.fatal.sum()}")
 w(f"**OR por ln(horas no tipo) = {or_t:.2f} (IC95% {ci_t[0]:.2f}–{ci_t[1]:.2f}), p={ms.pvalues['log_htipo']:.3f}**")
 w(f"→ OR por duplicação das horas no tipo = {or_t**np.log(2):.3f} "
   f"(redução de {100*(1-or_t**np.log(2)):.0f}% nas chances de fatalidade)")
-# contraste direto total vs tipo no mesmo subset
-mc = smf.logit("fatal ~ log_h + log_htipo + C(operacao) + C(fase_g) + C(motor) + bimotor + ano",
-               data=ds.assign(log_h=np.log(ds["h_total"] + 1))).fit(disp=0)
-w(f"Ajustando AMBAS no mesmo modelo (N={int(mc.nobs)}): "
+# contraste direto total vs tipo no mesmo subset (mesmos N que o in-type)
+ds_j = ds.assign(log_h=np.log(ds["h_total"] + 1))
+mc = fit_cl("fatal ~ log_h + log_htipo + C(operacao) + C(fase_g) + C(motor) + bimotor + ano", ds_j)
+corr_ht = np.corrcoef(ds_j["log_h"], ds_j["log_htipo"])[0, 1]
+w(f"Ajustando AMBAS no mesmo modelo (N={int(mc.nobs)}; só casos com as duas medidas): "
   f"OR total={np.exp(mc.params['log_h']):.2f} (p={mc.pvalues['log_h']:.3f}) | "
   f"OR no_tipo={np.exp(mc.params['log_htipo']):.2f} (p={mc.pvalues['log_htipo']:.3f})")
+w(f"Colinearidade total × in-type (subconjunto conjunto, N={len(ds_j)}): r={corr_ht:.2f}")
 
 # ---------- fatores contribuintes × experiência ----------
 w("\n## Fatores contribuintes (CENIPA) × experiência do PIC\n")
@@ -185,7 +224,7 @@ if "fator_humano" in df.columns:
     # logística: fator_humano ~ log_h (ajustada por operação)
     dch = dfc.dropna(subset=["log_h", "operacao"])
     try:
-        mh = smf.logit("fator_humano ~ log_h + C(operacao, Treatment('PRIVADA'))", data=dch).fit(disp=0)
+        mh = fit_cl("fator_humano ~ log_h + C(operacao, Treatment('PRIVADA'))", dch)
         w(f"\nOR(fator humano) por ln(horas totais) = {np.exp(mh.params['log_h']):.2f} "
           f"({np.exp(mh.conf_int().loc['log_h',0]):.2f}–{np.exp(mh.conf_int().loc['log_h',1]):.2f}), "
           f"p={mh.pvalues['log_h']:.3f}")
@@ -199,20 +238,20 @@ if "fator_humano" in df.columns:
 # ---------- sensibilidade ----------
 w("\n## Análises de sensibilidade\n")
 # (a) excluindo instrução (PIC = instrutor, controle duplo)
-d2 = d[d.operacao != "VOO DE INSTRUÇÃO"]
-m2 = smf.logit(f_main, data=d2).fit(disp=0)
+d2 = d[d.operacao != "INSTRUÇÃO"]
+m2 = fit_cl(f_main, d2)
 w(f"(a) Excluindo instrução (N={len(d2)}): OR log_h = {np.exp(m2.params['log_h']):.2f} "
   f"({np.exp(m2.conf_int().loc['log_h',0]):.2f}–{np.exp(m2.conf_int().loc['log_h',1]):.2f}), p={m2.pvalues['log_h']:.3f}")
 # (b) desfecho = aeronave destruída
 df["destruida"] = (df["nivel_dano"] == "DESTRUÍDA").astype(int)
-d3 = df.dropna(subset=["log_h", "operacao", "fase_g", "motor", "ano"])
-m3 = smf.logit("destruida ~ log_h + C(operacao) + C(fase_g) + C(motor) + bimotor + ano", data=d3).fit(disp=0)
+d3 = df.dropna(subset=["log_h", "operacao", "fase_g", "motor", "ano"]).copy()
+m3 = fit_cl("destruida ~ log_h + C(operacao) + C(fase_g) + C(motor) + bimotor + ano", d3)
 w(f"(b) Desfecho 'destruída' (N={len(d3)}): OR log_h = {np.exp(m3.params['log_h']):.2f} "
   f"({np.exp(m3.conf_int().loc['log_h',0]):.2f}–{np.exp(m3.conf_int().loc['log_h',1]):.2f}), p={m3.pvalues['log_h']:.3f}")
 # (c) horas no tipo (subset)
 d4 = df.dropna(subset=["h_tipo", "operacao", "fase_g", "motor", "ano"]).copy()
 d4["log_htipo"] = np.log(d4["h_tipo"] + 1)
-m4 = smf.logit("fatal ~ log_htipo + C(operacao) + C(fase_g) + C(motor) + bimotor + ano", data=d4).fit(disp=0)
+m4 = fit_cl("fatal ~ log_htipo + C(operacao) + C(fase_g) + C(motor) + bimotor + ano", d4)
 w(f"(c) Horas NO TIPO (N={len(d4)}): OR log_h_tipo = {np.exp(m4.params['log_htipo']):.2f} "
   f"({np.exp(m4.conf_int().loc['log_htipo',0]):.2f}–{np.exp(m4.conf_int().loc['log_htipo',1]):.2f}), p={m4.pvalues['log_htipo']:.3f}")
 # (d) imputação múltipla das horas (missingness h_total ~4%) — Rubin's rules
@@ -223,11 +262,14 @@ try:
     base_imp = pd.concat([df[["fatal", "log_h", "ano", "bimotor"]].reset_index(drop=True),
                           cov.reset_index(drop=True)], axis=1)
     preds = [c for c in base_imp.columns if c not in ("fatal",)]
+    cols = preds + ["fatal"]
+    lo, hi = imp_bounds(cols, {"log_h": (0, base_imp["log_h"].max())})
     betas, vars_ = [], []
     for seed in range(10):
-        ii = IterativeImputer(max_iter=10, random_state=seed, sample_posterior=True)
-        arr = ii.fit_transform(base_imp[preds + ["fatal"]])
-        di = pd.DataFrame(arr, columns=preds + ["fatal"])
+        ii = IterativeImputer(max_iter=10, random_state=seed, sample_posterior=True,
+                              min_value=lo, max_value=hi)
+        arr = ii.fit_transform(base_imp[cols])
+        di = pd.DataFrame(arr, columns=cols)
         mi = sm.Logit(di["fatal"].round().clip(0, 1), sm.add_constant(di[preds])).fit(disp=0)
         betas.append(mi.params["log_h"]); vars_.append(mi.bse["log_h"] ** 2)
     qbar = np.mean(betas); ubar = np.mean(vars_); B = np.var(betas, ddof=1)
@@ -238,6 +280,35 @@ try:
       f"— materialmente igual ao complete-case (OR {or_log:.2f})")
 except Exception as e:
     w(f"(d) Imputação não executada: {type(e).__name__}: {e}")
+# (e) imputação múltipla do IN-TYPE — missing ~33%, bem maior e possivelmente diferencial.
+#     log_h (total) entra só como auxiliar de imputação; o modelo de desfecho replica o
+#     complete-case in-type (log_htipo + covariáveis, sem total) p/ ser comparável a `ms`.
+try:
+    df["log_htipo"] = np.log(df["h_tipo"] + 1)
+    cov2 = pd.get_dummies(df[["operacao", "fase_g", "motor"]], drop_first=True).astype(float)
+    base2 = pd.concat([df[["fatal", "log_htipo", "log_h", "ano", "bimotor"]].reset_index(drop=True),
+                       cov2.reset_index(drop=True)], axis=1)
+    preds2 = [c for c in base2.columns if c != "fatal"]
+    model_preds = [c for c in preds2 if c != "log_h"]   # total fora do modelo de desfecho
+    cols2 = preds2 + ["fatal"]
+    lo2, hi2 = imp_bounds(cols2, {"log_htipo": (0, df["log_htipo"].max()),
+                                  "log_h": (0, df["log_h"].max())})
+    betas2, vars2 = [], []
+    for seed in range(10):
+        ii = IterativeImputer(max_iter=10, random_state=seed, sample_posterior=True,
+                              min_value=lo2, max_value=hi2)
+        arr = ii.fit_transform(base2[cols2])
+        di = pd.DataFrame(arr, columns=cols2)
+        mi = sm.Logit(di["fatal"].round().clip(0, 1), sm.add_constant(di[model_preds])).fit(disp=0)
+        betas2.append(mi.params["log_htipo"]); vars2.append(mi.bse["log_htipo"] ** 2)
+    qb2 = np.mean(betas2); ub2 = np.mean(vars2); B2 = np.var(betas2, ddof=1)
+    T2 = ub2 + (1 + 1 / 10) * B2; se2 = np.sqrt(T2)
+    or_mice_t = np.exp(qb2)
+    w(f"(e) Imputação múltipla do IN-TYPE (10 imp., missing h_tipo={df.h_tipo.isna().mean()*100:.1f}%): "
+      f"OR log_h_tipo = {or_mice_t:.2f} ({np.exp(qb2-1.96*se2):.2f}–{np.exp(qb2+1.96*se2):.2f}) "
+      f"— vs complete-case (OR {or_t:.2f})")
+except Exception as e:
+    w(f"(e) Imputação in-type não executada: {type(e).__name__}: {e}")
 
 # ============ FIGURES (rótulos em inglês p/ a revista) ============
 OP_EN = {"PRIVADA": "Private", "AGRÍCOLA": "Agricultural", "INSTRUÇÃO": "Instruction", "TÁXI AÉREO": "Air taxi"}

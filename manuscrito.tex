@@ -1,0 +1,571 @@
+\documentclass[preprint,12pt,a4paper]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{lineno}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black]{hyperref}
+
+\modulolinenumbers[5]
+\journal{Aerospace Traffic and Safety}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Pilot flight experience and accident severity in Brazilian general aviation:
+       a register-based analysis of CENIPA final reports (2007--2024)}
+
+\author[aff1]{Daniel Marques\corref{cor1}}
+\cortext[cor1]{Corresponding author. E-mail:
+  \href{mailto:daniel.guilherme@aluno.unb.br}{daniel.guilherme@aluno.unb.br}}
+\address[aff1]{Universidade de Bras\'ilia (UnB), Bras\'ilia, Brazil}
+
+\begin{highlights}
+\item 819 Brazilian general-aviation airplane accidents (2007--2024) were analysed.
+\item Pilot total flight hours were not associated with accident fatality.
+\item Experience specific to the aircraft type was protective (OR 0.82 per ln-hour).
+\item Flight phase and type of operation were the dominant severity predictors.
+\item Accidents with human contributing factors were four times as lethal.
+\end{highlights}
+
+\begin{abstract}
+\textbf{Background and objective.} Pilot flight experience is widely assumed to
+protect against aviation accidents, an idea popularised as the general-aviation
+(GA) ``killing zone''. Most evidence is rate-based and drawn from high-income
+countries, and Brazilian research has been predominantly qualitative. We examined
+whether the flight experience of the pilot-in-command (PIC) is associated with
+the \textbf{severity} of GA accidents in Brazil.
+
+\textbf{Methods.} We assembled a register-based cross-sectional dataset of
+fixed-wing GA accidents investigated by the Brazilian Aeronautical Accident
+Investigation and Prevention Center (CENIPA) between 2007 and 2024. PIC flight
+hours (total, in-type and recent) were extracted from 3,075 final reports and
+linked to CENIPA open data on occurrences, aircraft and contributing factors.
+The outcome was a fatal accident ($\geq$1 on-board fatality). Multivariable
+logistic regression estimated the adjusted association of log-transformed PIC
+hours with fatality, controlling for type of operation, flight phase, engine
+type and number, and year; nonlinearity was assessed with natural cubic splines.
+Robustness was tested with multiple imputation, an alternative outcome (aircraft
+destroyed), and an in-type-experience model.
+
+\textbf{Results.} Of 819 accidents, 195 (23.8\%) were fatal. PIC total flight
+hours were identical between fatal and non-fatal accidents (median 1,300 vs
+1,300~h; p=0.89) and were not associated with fatality after adjustment (odds
+ratio [OR] per natural-log hour 0.91, 95\% CI 0.83--1.01; p=0.07), with no
+nonlinear ``killing-zone'' signature (likelihood-ratio p=0.09). In contrast,
+experience \textbf{specific to the accident aircraft type} was protective: each
+natural-log increase in in-type hours lowered the odds of a fatal outcome by
+18\% (OR 0.82, 95\% CI 0.72--0.93; p=0.002). Severity was dominated by flight
+phase (cruise OR 4.6, manoeuvre OR 6.3, other OR 8.3 vs approach/landing) and
+by operation (agricultural OR 0.50, instruction OR 0.32 vs private). Accidents
+in which human contributing factors were identified were four times as lethal
+as those without (40\% vs 10\%). The primary (total-hours) finding was stable
+across sensitivity analyses, whereas the in-type association attenuated under
+multiple imputation of its 32\% missing values (AUC 0.72; good calibration).
+
+\textbf{Conclusions.} In Brazilian GA, the PIC's \textbf{total} logged experience
+did not predict whether an accident was fatal, whereas experience \textbf{in the
+accident aircraft type} did. Severity was governed by the energy state implied
+by flight phase and by operational context, and was strongly associated with
+human contributing factors. Prevention should prioritise type currency over raw
+logbook totals and target high-energy phases and human-factor pathways. Because
+the analysis conditions on accidents (severity), it does not address accident
+occurrence, which requires exposure data unavailable in the registry.
+\end{abstract}
+
+\begin{keyword}
+general aviation \sep accident severity \sep pilot experience \sep flight hours
+\sep logistic regression \sep CENIPA
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+%%% -----------------------------------------------------------------------
+\section{Introduction}
+%%% -----------------------------------------------------------------------
+
+General aviation (GA) accounts for the overwhelming majority of civil aviation
+accidents and fatalities worldwide~\cite{sheffield2025systematic,boyd2025static}
+and comprises the bulk of the civil aircraft fleet~\cite{faa2025gafactsheet},
+even as commercial aviation safety is closely monitored and comparatively
+strong worldwide~\cite{icao2025safetyreport}. A long-standing tenet of flight
+safety holds that risk is highest early in a pilot's career and declines as
+experience accrues --- an idea popularised as the ``killing zone'' and
+formalised in rate-based analyses linking accident frequency to total flight
+hours~\cite{knecht2013killingzone,knecht2015predicting}. Subsequent work has
+questioned both the location and the shape of this relationship, suggesting
+that elevated individual risk may extend well beyond the early hundreds of
+hours and that the hours--risk function is markedly
+nonlinear~\cite{knecht2013killingzone}. Importantly, some large studies have
+found that greater pilot experience and older age are associated with
+\textit{higher}, not lower, odds of a \textbf{fatal} outcome once an accident
+has occurred~\cite{bazargan2011impact}, and pilot qualification and recency
+--- rather than raw totals --- have been shown to differentiate GA accident
+profiles~\cite{boyd2021comparison}, underscoring that accident \textit{occurrence}
+and accident \textit{severity} are distinct phenomena that need not share the
+same relationship with experience.
+
+A parallel and rapidly growing strand of work applies machine learning and
+risk-scoring to predict accident severity or fatality from large
+registries~\cite{silagyi2023prediction,omrani2024assessment,hinkelbein2024scoring},
+achieving useful discrimination but offering limited interpretability and
+resting almost entirely on North-American or multi-country data. Most of this
+evidence derives from the United States, where exposure denominators (active
+pilots and flight hours by experience band) support the calculation of accident
+rates. Evidence from Brazil --- which has one of the largest GA fleets in the
+Global South --- is comparatively scarce and predominantly qualitative or
+framework-based: studies have applied the Human Factors Analysis and
+Classification System (HFACS)~\cite{shappell2000hfacs,wiegmann2001human} to
+individual CENIPA investigations~\cite{mendonca2017casestudy} and have shown
+that Brazilian reports emphasise individual and operational factors while
+under-representing organisational ones~\cite{fajer2011contributive}. Recent
+systematic reviews of GA safety likewise identify human factors, training
+deficiencies, pilot characteristics and flight phase as the dominant themes,
+but draw almost exclusively on high-income settings~\cite{sheffield2025systematic}.
+To our knowledge, no large-sample quantitative study has tested whether the
+flight experience of the pilot-in-command (PIC) is associated with the severity
+of GA accidents in Brazil.
+
+We address this gap using the full archive of final reports published by CENIPA,
+linked to the national open-accident dataset. Because that dataset records
+investigated occurrences but not the underlying flying population, accident
+\textit{rates} by experience level cannot be computed without an exposure
+denominator. We therefore frame the question in terms of \textbf{severity
+conditional on an accident}, a self-contained design that does not require
+exposure data: among GA airplane accidents, does the PIC's flight experience
+predict whether the accident is fatal? We further examine whether any
+association is linear or follows the nonlinear pattern implied by the
+killing-zone literature, whether aircraft-type-specific experience behaves
+differently from total logged time, and how severity relates to the contributing
+factors coded by investigators.
+
+%%% -----------------------------------------------------------------------
+\section{Material and methods}
+%%% -----------------------------------------------------------------------
+
+\subsection{Data source}
+CENIPA investigates civil aviation occurrences in accordance with ICAO
+Annex~13~\cite{icao2020annex13} and publishes the final report of each as a
+PDF, alongside a structured open-data extract (occurrence, aircraft,
+occurrence-type and contributing-factor tables) distributed through the
+Brazilian open-data portal. We retrieved the complete set of published final
+reports (n=3,075) and the open-data tables, which span occurrences from 2007
+to 2025; the analytic period is 2007--2024 (complete years with linkable
+reports).
+
+\subsection{Study sample}
+The unit of analysis was the accident aircraft. We included fixed-wing airplanes
+involved in events classified by CENIPA as \textit{accidents} and operating in
+general aviation --- private, instructional, agricultural, experimental, or
+air-taxi operations. Rotorcraft, ultralights, gliders and scheduled
+air-transport operations were excluded to obtain an operationally homogeneous
+sample comparable to the international GA literature.
+
+\subsection{Extraction of pilot flight experience}
+PIC flight experience is reported in the narrative of CENIPA final reports
+rather than in the structured extract. We parsed the standardised ``Flight
+Hours'' table (section 1.5.1 of the report template), which records, for each
+crew member, total hours, hours in the accident aircraft type, and hours in
+the preceding 30 days and 24 hours. For multi-crew reports the PIC column was
+selected by a role-priority rule; where no table was present, total and in-type
+hours were recovered from free text. Values in HH:MM were converted to decimal
+hours and implausible zeroes treated as missing. Extraction accuracy was
+assessed by comparing parsed totals against an independent regular-expression
+reading on table-sourced records, yielding 98.6\% concordance; residual
+discrepancies were concentrated in multi-crew reports, where the structured
+parser correctly resolved the PIC column.
+
+\subsection{Linkage and variables}
+Reports were linked to the structured records using a cascade of keys
+(final-report number; aircraft registration plus occurrence date; registration
+plus year; unique registration). A small number of records (n=5) in which a
+registration-based match produced a report-number year inconsistent with the
+linked occurrence --- arising from registrations reused across occurrences ---
+were identified by a consistency check and excluded. The primary \textbf{outcome}
+was a fatal accident ($\geq$1 on-board fatality); the secondary outcome was
+aircraft \textit{destroyed}. The primary \textbf{exposure} was PIC total flight
+hours (natural-log transformed, ln[hours+1]); secondary exposures were in-type
+hours and 30-day recency. \textbf{Covariates}, selected a priori for their
+established relevance to accident severity~\cite{bazargan2011impact,sheffield2025systematic},
+were type of operation, flight phase (grouped as approach/landing, take-off/climb,
+cruise, manoeuvre/specialised, and other/undetermined), engine type (piston vs
+turbine), engine number (single vs multi), and occurrence year. We additionally
+linked CENIPA's coded \textbf{contributing factors}, summarised as the presence
+of any human, operational, or material factor. The full variable dictionary is
+provided as a supplementary codebook.
+
+\subsection{Statistical analysis}
+Characteristics were compared between fatal and non-fatal accidents using the
+Mann--Whitney U test for continuous variables and proportions for categorical
+variables. To illustrate confounding by operation, median PIC hours were
+tabulated by operation and outcome. The primary analysis was a multivariable
+logistic regression of fatality on log PIC total hours plus the covariates
+above; results are reported as odds ratios (OR) with 95\% confidence intervals
+(CI). Because a small number of accidents involved two aircraft (and thus two
+non-independent records), confidence intervals and p-values were obtained from
+cluster-robust standard errors grouped by occurrence. Nonlinearity was assessed
+by adding a natural cubic spline (4 degrees of freedom) and comparing models
+by likelihood-ratio test~\cite{harrell2015regression}. Model performance was
+summarised by McFadden's pseudo-$R^2$, the area under the ROC curve (AUC), and
+the Hosmer--Lemeshow test; multicollinearity was checked with variance inflation
+factors (VIF). Robustness was evaluated by (i)~excluding instructional flights
+(where the PIC is the instructor under dual control), (ii)~modelling the
+\textit{destroyed} outcome, (iii)~substituting in-type for total hours, and
+(iv)~multiple imputation (10 imputations, Rubin's rules) of missing total
+\textit{and} in-type hours, with imputed values bounded to the observed
+range~\cite{sterne2009multiple}. Analyses used Python~3.12
+(statsmodels~0.14, scikit-learn~1.8).
+
+\subsection{Ethics}
+The study used publicly available, de-identified aggregate accident records
+published by CENIPA; no individually identifiable personal data were accessed,
+and no human participants were involved. Under Brazilian research-ethics norms,
+secondary analysis of such public records does not require institutional review
+board approval.
+
+%%% -----------------------------------------------------------------------
+\section{Results}
+%%% -----------------------------------------------------------------------
+
+\subsection{Sample characteristics}
+After restriction to in-scope GA airplane accidents with extractable PIC hours
+and linkage to covariates, 819 accidents were analysed, of which 195 (23.8\%)
+were fatal. PIC total hours were available for 800 (97.7\%), in-type hours for
+555 (67.8\%), and coded contributing factors for 746 (91.1\%). Private flying
+was the most common operation (345), followed by agricultural (238), instruction
+(144) and air-taxi (89). Table~\ref{tab:chars} summarises characteristics by
+outcome.
+
+PIC total flight hours did \textbf{not} differ between fatal and non-fatal
+accidents (median 1,300~h in both; p=0.89), and fatality varied little across
+experience bands (24\%, 21\%, 29\%, 25\% and 23\% from $<$100 to $\geq$5,000~h;
+Fig.~\ref{fig:bands}). In contrast, in-type hours were markedly lower in fatal
+accidents (median 223 vs 400~h; p=0.007).
+
+\begin{table}[htbp]
+\small
+\caption{Characteristics of 819 Brazilian general-aviation airplane accidents
+by outcome (2007--2024). Values are n (column \%) unless stated; \textit{p}
+from the Mann--Whitney U test (continuous) or the $\chi^2$ test (categorical).}
+\label{tab:chars}
+\begin{tabular}{@{}lp{3.5cm}p{3.5cm}r@{}}
+\toprule
+Characteristic & Non-fatal (n\,=\,624) & Fatal (n\,=\,195) & \multicolumn{1}{c}{$p$} \\
+\midrule
+PIC total hours, median [IQR]
+  & 1,300 [345--4,489] & 1,300 [442--3,485] & 0.89 \\
+PIC in-type hours, median [IQR]
+  & 400 [105--1,275]   & 223 [48--969]      & 0.007 \\
+\addlinespace
+\textit{Type of operation}   & & & $<$0.001 \\
+\quad Private      & 245 (39\%) & 100 (51\%) & \\
+\quad Agricultural & 184 (30\%) &  54 (28\%) & \\
+\quad Instruction  & 129 (21\%) &  15 (8\%)  & \\
+\quad Air taxi     &  63 (10\%) &  26 (13\%) & \\
+\addlinespace
+\textit{Flight phase}        & & & $<$0.001 \\
+\quad Approach/landing       & 236 (38\%) &  25 (13\%) & \\
+\quad Take-off/climb         & 152 (24\%) &  50 (26\%) & \\
+\quad Cruise                 &  59 (9\%)  &  31 (16\%) & \\
+\quad Manoeuvre/specialised  & 120 (19\%) &  45 (23\%) & \\
+\quad Other/undetermined     &  57 (9\%)  &  44 (23\%) & \\
+\addlinespace
+Engine: turbine (vs piston)  &  92 (15\%) &  36 (18\%) & 0.26 \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\footnotesize\textit{Note.} Operation percentages exclude three non-fatal
+accidents in the experimental category (not modelled). The presence of a
+human contributing factor by outcome is reported in Section~3.5.
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig1_letalidade_faixa.png}
+\caption{Crude fatality rate by PIC total-hour band (fatal/total accidents per
+band), with 95\% confidence intervals. Numbers above bars indicate total
+accidents per band.}
+\label{fig:bands}
+\end{figure}
+
+\subsection{Confounding by operation}
+Median PIC hours and fatality moved in partly opposing directions across
+operations: air-taxi pilots were by far the most experienced (median
+$\sim$4,150--6,800~h) yet had a crude fatality (29\%) as high as private
+flying, whereas instructional flights involved the least-experienced PICs
+(median $\sim$300--480~h) and the lowest fatality (10\%). Within operations,
+more experienced PICs were generally involved in \textit{less} severe accidents
+(e.g., private flying: median 1,000~h in fatal vs 1,200~h in non-fatal;
+agricultural: 1,300 vs 1,700~h). This pattern of opposing within- and
+between-group associations (Fig.~\ref{fig:simpson}) indicates confounding by
+operation that flattens the crude relationship, and motivates multivariable
+adjustment. The air-taxi case is illustrative: its elevated crude lethality
+does not survive adjustment --- conditional on flight phase and the other
+covariates, air-taxi accidents were no more likely to be fatal than private
+ones (OR 0.92, 95\% CI 0.46--1.82, p=0.80; Section~3.3). Air taxi thus
+exemplifies confounding by the higher-energy flight profiles these operations
+entail, rather than an independently lethal category.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig4_simpson.png}
+\caption{Median PIC total hours by type of operation and outcome
+(fatal vs.\ non-fatal). The reversal between within-group and between-group
+gradients is a textbook case of confounding (Simpson's paradox): air-taxi
+pilots are the most experienced yet do not have disproportionately fatal
+accidents after adjustment for flight phase.}
+\label{fig:simpson}
+\end{figure}
+
+\subsection{Primary model: total flight hours and fatality}
+The complete-case model included 796 accidents (194 fatal events): of the 800
+with PIC total hours, four were excluded for an out-of-scope operation (three
+experimental) or an unclassified engine (one). Log PIC total hours were not
+significantly associated with fatality (OR per natural-log hour 0.91,
+95\% CI 0.83--1.01, p=0.07; OR 0.94 per doubling of hours)
+(Table~\ref{tab:model}). Adding a natural cubic spline did not significantly
+improve fit (likelihood-ratio $\chi^2 = 4.82$, df\,=\,2, p=0.09), giving no
+clear ``killing-zone'' pattern for severity (Fig.~\ref{fig:spline}). Severity
+was instead strongly associated with flight phase --- relative to
+approach/landing, the odds of a fatal outcome were roughly four- to eight-fold
+higher in take-off/climb, cruise, manoeuvre and other phases --- and with
+operation, agricultural and instructional flights having markedly lower odds of
+fatality than private flying. The model discriminated moderately (AUC 0.72),
+was well calibrated (Hosmer--Lemeshow p=0.18), and showed no problematic
+collinearity (maximum VIF 2.06).
+
+\begin{table}[htbp]
+\small
+\caption{Adjusted odds ratios for a fatal accident (multivariable logistic
+regression; n\,=\,796; cluster-robust 95\% CIs).}
+\label{tab:model}
+\begin{tabular}{@{}lp{1.2cm}p{2.4cm}r@{}}
+\toprule
+Predictor & OR & 95\% CI & \multicolumn{1}{c}{$p$} \\
+\midrule
+PIC total hours (per ln-hour)        & 0.91 & 0.83--1.01 & 0.07   \\
+Operation: agricultural (vs private) & 0.50 & 0.28--0.88 & 0.016  \\
+Operation: instruction (vs private)  & 0.32 & 0.16--0.62 & 0.001  \\
+Operation: air taxi (vs private)     & 0.92 & 0.46--1.82 & 0.80   \\
+Phase: cruise (vs approach/landing)  & 4.56 & 2.40--8.67 & $<$0.001 \\
+Phase: take-off/climb                & 3.60 & 2.01--6.47 & $<$0.001 \\
+Phase: manoeuvre/specialised         & 6.28 & 3.00--13.11 & $<$0.001 \\
+Phase: other/undetermined            & 8.33 & 4.45--15.59 & $<$0.001 \\
+Turbine (vs piston)                  & 1.47 & 0.86--2.49 & 0.16   \\
+Multi-engine                         & 1.51 & 0.90--2.54 & 0.12   \\
+Year (per year)                      & 0.98 & 0.94--1.02 & 0.25   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig2_prob_ajustada.png}
+\caption{Adjusted predicted probability of a fatal accident as a function of
+PIC total flight hours (natural-log scale; other covariates at reference
+levels), with 95\% CI, stratified by type of operation. No nonlinear
+``killing-zone'' signature for severity is apparent.}
+\label{fig:spline}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fig3_forest.png}
+\caption{Forest plot of adjusted odds ratios from the primary multivariable
+logistic regression (n\,=\,796; cluster-robust 95\% CIs). Reference categories:
+approach/landing (phase), private (operation), piston single-engine.}
+\label{fig:forest}
+\end{figure}
+
+\subsection{Type-specific experience}
+In-type hours were available for 555 accidents; excluding one with an
+unclassified engine left 554 (141 fatal events). Each natural-log increase in
+in-type hours was associated with 18\% lower odds of a fatal accident
+(OR 0.82, 95\% CI 0.72--0.93, p=0.002; $\approx$13\% lower odds per doubling)
+(Fig.~\ref{fig:intype}). When total and in-type hours were entered together in
+this same 554-record subset, both retained a protective direction of similar
+size (total OR 0.84, p=0.06; in-type OR 0.88, p=0.11), but the two measures
+were strongly correlated (r\,=\,0.60) and neither remained individually
+significant --- an expected consequence of collinearity rather than evidence of
+two independent effects. The reduced and overlapping sample, together with this
+collinearity, means the joint model cannot cleanly separate total from in-type
+experience; it indicates only that the shared protective signal is, if anything,
+carried more by in-type time.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig5_tipo_vs_total.png}
+\caption{Adjusted predicted probability of a fatal accident as a function of
+in-type hours (left panel) and total hours (right panel), with 95\% CI, from
+separate logistic models. In-type hours show a steeper protective gradient.}
+\label{fig:intype}
+\end{figure}
+
+\subsection{Contributing factors}
+Among the 746 accidents with coded contributing factors, an operational factor
+was identified in 96\% and a human factor in 50\%; material factors were rare
+(3\%). The probability of a human factor being coded did not vary with PIC total
+experience (OR 0.97 per ln-hour, p=0.56), i.e., experienced pilots were no less
+likely to have human-factor accidents. However, accidents in which a human factor
+was identified were four times as lethal as those without (40\% vs 10\% fatal),
+highlighting human-factor pathways --- rather than experience level
+\textit{per se} --- as the more salient severity correlate.
+
+\subsection{Sensitivity analyses}
+The total-hours result was robust. Excluding instructional flights left it
+essentially unchanged (n=660; OR 0.92, 95\% CI 0.83--1.02). Modelling aircraft
+\textit{destroyed} gave a similar association (OR 0.93, 95\% CI 0.83--1.04).
+Multiple imputation of missing total hours (missingness 2.3\%) reproduced the
+complete-case estimate (OR 0.93, 95\% CI 0.84--1.04). The in-type association
+was more sensitive to missing data: in-type hours were missing for 32\% of
+accidents and differentially so by operation (Section~4), and multiple
+imputation of these values attenuated the estimate toward the null and rendered
+it borderline (OR 0.91, 95\% CI 0.83--1.01). The in-type finding should
+therefore be read as suggestive rather than definitive: it is consistent across
+complete-case specifications but does not survive imputation of its substantial,
+non-random missingness intact.
+
+%%% -----------------------------------------------------------------------
+\section{Discussion}
+%%% -----------------------------------------------------------------------
+
+In a national sample of 819 Brazilian GA airplane accidents spanning 2007--2024,
+the pilot-in-command's \textbf{total} logged flight experience did not predict
+whether an accident was fatal, and no nonlinear killing-zone pattern was evident.
+The protective signal lay instead with experience \textbf{specific to the accident
+aircraft type}, which lowered the odds of a fatal outcome by roughly a fifth per
+natural-log hour --- although, unlike the total-hours null, this in-type signal
+rested on data missing for a third of accidents and weakened under multiple
+imputation (Section~3.6), so we treat it as suggestive. Severity was governed
+chiefly by the energy state implied by flight phase --- fatalities concentrated
+in cruise, manoeuvre and take-off/climb and were uncommon in approach/landing
+--- and by operational context, with agricultural and instructional flying far
+less lethal than private flying. Accidents attributed in part to human factors
+were four times as lethal as those without, even though the likelihood of a
+human-factor attribution did not vary with experience.
+
+These findings are coherent with the distinction between accident
+\textit{occurrence} and accident \textit{severity}. The killing-zone literature
+concerns occurrence \textbf{rates}, which fall as low-time pilots accumulate
+hours~\cite{knecht2013killingzone,knecht2015predicting}; our design conditions
+on the occurrence of an accident and asks a different question about outcome.
+Viewed this way, our results align in direction with large US analyses reporting
+that, once an accident happens, greater \textbf{total} experience does not reduce
+the odds of a fatal outcome~\cite{bazargan2011impact}; that study modelled
+accident counts and adjusted for pilot age and gender rather than estimating
+severity conditional on an accident as we do, so the agreement is qualitative
+rather than a like-for-like replication. The novel and arguably more actionable
+contrast we add is between total and type-specific experience: familiarity with
+the accident aircraft --- a proxy for the distinction between currency and
+proficiency long emphasised by the GA community~\cite{aopa_currency} --- was
+protective where raw logbook totals were not, consistent with evidence that
+recency and qualification differentiate GA accident
+outcomes~\cite{boyd2021comparison}. The dominance of flight phase echoes the
+consistent identification of phase as a leading severity determinant in the GA
+literature~\cite{sheffield2025systematic,silagyi2023prediction}, and loss of
+control in cruise and manoeuvring flight --- the phases we found most lethal
+--- remains the leading fatal GA scenario internationally~\cite{majumdar2025loc}.
+The lethality of human-factor accidents is, in turn, consistent with the central
+role of human performance in Brazilian
+investigations~\cite{fajer2011contributive,mendonca2017casestudy}.
+
+The between- versus within-operation reversal we observed is a textbook instance
+of confounding (Simpson's paradox): air-taxi PICs are highly experienced yet fly
+higher-energy profiles, while instructional flights pair low-time PICs with
+low-energy, closely supervised ones. The crude lethality of air-taxi accidents is
+a case in point --- it matches private flying before adjustment but vanishes once
+flight phase is controlled (Section~3.2), reflecting the flight profiles these
+operations entail rather than the operation itself. Crude comparisons of
+experience and severity in GA are therefore liable to mislead unless operation
+and phase are controlled --- a methodological caution for safety analysts working
+with accident registries.
+
+For prevention, the results argue against treating logged hours as a proxy for
+survivability and in favour of type-specific and recency-based training
+requirements over raw hour thresholds --- aligned with currency-oriented
+regulatory guidance such as flight reviews and proficiency
+checks~\cite{faa2024ac6198e} --- together with targeting the conditions that
+make accidents lethal: loss of control in cruise and manoeuvring flight, and
+take-off/climb performance management. Because the elevated crude lethality of
+some operations (e.g., air taxi) reflects the high-energy flight profiles they
+involve rather than the operation per se, prevention is better aimed at those
+phases and energy states than at operation labels.
+
+\textbf{Limitations.} First, the design addresses severity conditional on an
+accident, not accident occurrence; because the registry lacks an exposure
+denominator, we cannot estimate how experience affects the probability of having
+an accident. Second, flight hours were extracted from investigation narratives;
+although concordance with independent reading was high (98.6\%) and missingness
+on total hours was low (2.3\%), in-type and recency data were substantially less
+complete. In-type hours were missing for 32\% of accidents, and this missingness
+was differential by operation ($\approx$44\% for instruction versus $\approx$11\%
+for air taxi), so it is unlikely to be missing completely at random; the in-type
+protective association attenuated to borderline under multiple imputation
+(Section~3.6). The in-type finding is therefore the least secure of our results
+and should be confirmed in data with more complete type-experience recording
+before it informs policy. Third, the analysis is restricted to published,
+text-based final reports; reports lacking machine-readable text (largely older,
+scanned documents) were not covered, introducing potential selection. Fourth,
+contributing-factor coding reflects investigators' judgement and is more thorough
+for fatal events, so the human-factor--lethality association is descriptive and
+may be partly artefactual. Finally, residual confounding (e.g., weather, terrain,
+pilot age) is possible, and findings pertain to Brazilian fixed-wing GA.
+
+%%% -----------------------------------------------------------------------
+\section{Conclusions}
+%%% -----------------------------------------------------------------------
+
+Among Brazilian general-aviation airplane accidents from 2007 to 2024, the
+pilot-in-command's total flight experience was not associated with accident
+severity, and no killing-zone nonlinearity was evident; experience specific to
+the aircraft type, by contrast, appeared protective, though that signal was
+less secure owing to incomplete type-experience data. Accident lethality was
+determined principally by flight phase and type of operation and was strongly
+associated with human contributing factors. Safety efforts in Brazilian GA
+should value type currency over raw logbook totals and concentrate on
+high-energy phases of flight and human-factor pathways. Extending the analysis
+with exposure data to estimate accident rates is a priority for future work.
+
+%%% -----------------------------------------------------------------------
+\section*{Authors' contribution (CRediT)}
+%%% -----------------------------------------------------------------------
+
+\textbf{Daniel Marques:} Conceptualization, Methodology, Software, Formal
+analysis, Data curation, Writing -- original draft, Writing -- review \&
+editing, Visualization.
+
+%%% -----------------------------------------------------------------------
+\section*{Declaration of competing interest}
+%%% -----------------------------------------------------------------------
+
+The author declares no competing interests.
+
+%%% -----------------------------------------------------------------------
+\section*{Funding}
+%%% -----------------------------------------------------------------------
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
+
+%%% -----------------------------------------------------------------------
+\section*{Data availability}
+%%% -----------------------------------------------------------------------
+
+The underlying CENIPA final reports and open-data tables are publicly
+available~\cite{cenipa_dados}. The derived analytic dataset, variable codebook,
+and analysis code are available from the author and will be deposited in a
+public repository (e.g., Mendeley Data) upon acceptance.
+
+%%% -----------------------------------------------------------------------
+\bibliographystyle{elsarticle-num}
+\bibliography{referencias}
+
+\end{document}
