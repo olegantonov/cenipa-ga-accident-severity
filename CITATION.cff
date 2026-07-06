@@ -13,7 +13,8 @@ type: software
 authors:
   - given-names: Daniel
     family-names: Marques
-    email: Admin@danielmarques.org
+    email: daniel.guilherme@aluno.unb.br
+    affiliation: "Universidade de Brasília (UnB)"
 year: 2026
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"

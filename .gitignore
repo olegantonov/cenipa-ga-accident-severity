@@ -20,6 +20,10 @@ explorar.py
 explorar_form.py
 explorar_patchright.py
 baixar_relatorios.py
+baixar_camoufox.py
+montar_dataset.py
+dataset/oco.csv
+dataset/anv.csv
 
 # ---- Artefatos de scraping/debug ----
 page.html

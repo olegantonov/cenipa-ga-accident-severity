@@ -7,7 +7,7 @@ N = 819 acidentes (195 fatais / 624 não-fatais).
 Construído por `montar_dataset_v2.py` unindo `horas_voo.json` (experiência do PIC extraída
 dos PDFs) às covariáveis estruturadas dos dados abertos atualizados:
 `dataset/{ocorrencia,aeronave,ocorrencia_tipo,fator_contribuinte}.csv` (delimitador `;`,
-encoding latin-1). Os arquivos antigos `oco.csv`/`anv.csv` (2009–2019) ficam preservados.
+encoding latin-1).
 
 **Colunas adicionais (fatores contribuintes do CENIPA):** `fator_humano`, `fator_operacional`,
 `fator_material` (0/1) e `n_fatores`. `motor_qtd` agora é numérico; `pmd` é numérico (kg).

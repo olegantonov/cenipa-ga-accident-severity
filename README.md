@@ -34,12 +34,10 @@ the de-identified analytic dataset, the figures, and the manuscript.
 ```
 .
 ├── cenipa.py               # scraper: CENIPA final reports (Camoufox bypasses Cloudflare Turnstile)
-├── baixar_camoufox.py      # earlier scraper variant (Camoufox)
 ├── baixar_dadosabertos.py  # helper to locate/fetch the open-data CSVs
 ├── extrair_pdfs.py         # PDF → structured sections (PyMuPDF), per report
 ├── extrair_horas.py        # parse PIC flight hours from the reports
 ├── montar_dataset_v2.py    # join + build the analytic dataset (current open data, 2007–2025)
-├── montar_dataset.py       # legacy builder (2009–2019 extract); kept for provenance
 ├── analise.py              # statistics (statsmodels) + figures
 ├── gerar_docx.py           # render the manuscript to .docx
 ├── dataset/                # CENIPA open-data CSVs (public; ';'-delimited, latin-1)
@@ -50,11 +48,12 @@ the de-identified analytic dataset, the figures, and the manuscript.
 ├── figuras/                # figures (PNG, 300 dpi)
 ├── manuscrito.md           # manuscript (Markdown source)
 ├── manuscrito.docx         # manuscript (formatted, submission-ready)
+├── manuscrito.tex          # manuscript (LaTeX, elsarticle)
 ├── referencias.bib         # references (BibTeX)
 ├── requirements.txt
 ├── CITATION.cff
 ├── LICENSE                 # MIT (code)
-└── CC-BY-4.0.md# CC BY 4.0 (data, figures, manuscript)
+└── CC-BY-4.0.md            # CC BY 4.0 (data, figures, manuscript)
 ```
 
 **Not included** (by design): the raw report PDFs (~3 GB; re-downloadable via
