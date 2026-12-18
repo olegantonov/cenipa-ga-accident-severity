@@ -8,7 +8,7 @@ Ajuste: tipo de operação, fase de voo (agrupada), motor, peso, ano.
 Gera: resultados.md (tabelas) e figuras/*.png.
 Rodar: .venv/bin/python analise.py
 """
-import warnings, json
+import warnings, json, re
 from pathlib import Path
 import numpy as np, pandas as pd
 import statsmodels.api as sm
@@ -350,7 +350,8 @@ ylab = []
 for t in params.index:
     s = (t.replace("C(operacao, Treatment('PRIVADA'))[T.", "Op: ").replace("C(fase_g)[T.", "Phase: ")
           .replace("C(motor)[T.", "Engine: ").replace("]", "").replace("log_h", "ln(PIC total hours)")
-          .replace("bimotor", "Multi-engine").replace("ano", "Year").replace("TURBINA", "Turbine"))
+          .replace("bimotor", "Multi-engine").replace("TURBINA", "Turbine"))
+    s = re.sub(r"\bano\b", "Year", s)  # só o termo "ano"; não altera "Manobra" etc.
     for pt, en in {**OP_EN, **FASE_EN}.items():
         s = s.replace(pt, en)
     ylab.append(s)

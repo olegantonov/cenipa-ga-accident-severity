@@ -54,12 +54,20 @@ de operação.
 binomial e o n de cada faixa. O manuscrito registra 24%, 21%, 29%, 25% e 23% de
 acidentes fatais, da faixa <100 h à faixa ≥5000 h.
 
+![Gráfico de floresta com as razões de chances ajustadas de acidente fatal e seus IC95%, em escala logarítmica, com linha vertical tracejada em 1: ano, bimotor, ln(horas totais do PIC), motor a turbina, quatro fases de voo e três tipos de operação](figuras/fig3_forest.png)
+
+**Fig. 3.** Razões de chances ajustadas de acidente fatal na regressão logística
+multivariável (N=796), com IC95% por erro-padrão robusto por acidente, em escala
+logarítmica. A linha tracejada marca OR=1. Fase de voo contra aproximação/pouso,
+operação contra privada, motor a turbina contra pistão e horas totais por ln(horas). Os valores
+estão na Tabela 2 do manuscrito.
+
 ![Curvas da probabilidade ajustada de acidente fatal em função das horas de voo do PIC: horas no tipo em linha contínua verde e horas totais em linha tracejada cinza](figuras/fig5_tipo_vs_total.png)
 
 **Fig. 5.** Probabilidade ajustada de acidente fatal em função das horas no tipo
 (linha contínua, p=0.002) e das horas totais (linha tracejada, p=0.07).
 
-As outras três figuras do manuscrito estão em [`figuras/`](figuras).
+As outras duas figuras do manuscrito estão em [`figuras/`](figuras).
 
 ## Como reproduzir
 
@@ -125,6 +133,14 @@ the de-identified analytic dataset, the figures, and the manuscript.
 > Design note: the study models severity **conditional on an accident**; it does
 > not estimate accident *rates*, which would require exposure data absent from the
 > registry. See the manuscript's Discussion for this limitation.
+
+![Forest plot of adjusted odds ratios for a fatal accident with 95% CIs on a log scale and a dashed vertical line at 1: year, multi-engine, ln(PIC total hours), turbine engine, four flight phases and three types of operation](figuras/fig3_forest.png)
+
+**Fig. 3.** Adjusted odds ratios for a fatal accident from the multivariable
+logistic regression (N=796), with cluster-robust 95% CIs, on a log scale. The
+dashed line marks OR=1. Flight phase vs approach/landing, operation vs private,
+turbine vs piston engine, and total hours per ln-hour. Values are in Table 2 of
+the manuscript.
 
 ### Repository structure
 
