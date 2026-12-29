@@ -8,7 +8,9 @@ abstract: >-
   (2007–2024), using CENIPA final reports and open data. Includes the data
   pipeline (scraping, PDF text/flight-hour extraction, dataset assembly),
   the statistical analysis, the de-identified analytic dataset, figures, and
-  the manuscript.
+  the manuscript of the first version of the analysis. Its results are superseded
+  by the September 2026 revision, which corrected report-aircraft linkage; see
+  https://doi.org/10.17632/cztmk38x77.1.
 type: software
 authors:
   - given-names: Daniel

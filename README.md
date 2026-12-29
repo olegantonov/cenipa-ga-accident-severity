@@ -5,9 +5,13 @@
 
 Estudo com dados abertos do CENIPA que testa se a experiência de voo do piloto em
 comando (PIC) muda a chance de um acidente de avião da aviação geral brasileira
-terminar em morte. O repositório traz o código, a base analítica, as figuras e o
-manuscrito, para quem pesquisa segurança de voo e quer conferir a análise ou
-reaproveitar os dados.
+terminar em morte. O repositório traz o código, a base, as figuras e o manuscrito da
+primeira versão da análise, superada pela revisão de setembro de 2026.
+
+> **Atenção: os resultados mudaram.** A primeira versão ligou parte dos relatórios à
+> aeronave errada. A revisão corrigiu essa ligação, e a associação entre experiência
+> e fatalidade ficou inconclusiva. Os números abaixo são os da revisão. Os arquivos
+> deste repositório ainda são os da primeira versão: não os use para citar resultados.
 
 [Read in English](#english-version)
 
@@ -23,57 +27,48 @@ reaproveitar os dados.
 - **Limite:** o estudo compara acidentes entre si. Ele não estima taxa de acidentes,
   porque o registro não traz as horas voadas pela frota.
 
-## Resultados principais
+## Resultados principais (revisão de setembro de 2026)
 
-Valores copiados de [`resultados.md`](resultados.md), arquivo que `analise.py` gera.
-O manuscrito discute cada um.
+O código e os resultados agregados da revisão estão no
+[Mendeley Data, V1](https://doi.org/10.17632/cztmk38x77.1).
 
 | Medida | Resultado |
 |---|---|
-| Acidentes na base | 819, dos quais 195 fatais (23.8%) |
-| Horas totais do PIC, mediana [IIQ] | fatal 1300 [442–3485]; não fatal 1300 [345–4489]; Mann-Whitney p=0.890 |
-| Horas totais, OR ajustado por ln(horas) | 0.91 (IC95% 0.83–1.01), p=0.071, N=796 |
-| Teste de não linearidade (spline natural) | χ²=4.82, df=2, p=0.090 |
-| Horas no tipo, OR por ln(horas no tipo) | 0.82 (IC95% 0.72–0.93), p=0.002, N=554 |
-| Horas no tipo após imputação múltipla (32.2% faltantes) | OR 0.91 (0.83–1.01) |
-| Fase de voo, OR contra aproximação/pouso | cruzeiro 4.56; decolagem/subida 3.60; manobra/especializada 6.28; outras 8.33 |
-| Operação, OR contra privada | agrícola 0.50; instrução 0.32; táxi aéreo 0.92 |
-| Fatalidade com e sem fator humano | 40% vs 10% |
+| Registros na base | 800 aeronaves em 800 ocorrências, das quais 199 fatais (24,9%) |
+| Horas totais do PIC, OR ajustado por duplicação das horas | 0,93 (IC95% 0,85–1,01), p=0,100, n=764 |
+| Horas no tipo, OR ajustado por duplicação das horas | 0,94 (IC95% 0,86–1,01), p=0,104, n=676 |
+| Teste de não linearidade (spline natural) | χ²=1,59, gl=2, p=0,452 |
+| Fase de voo, OR contra aproximação/pouso | cruzeiro 4,45; decolagem/subida 3,32; manobra/especializada 5,52; outras/indeterminada 7,17 |
+| Operação, OR contra privada | agrícola 0,46; instrução 0,29; táxi aéreo 0,96 |
+| Fatalidade com e sem fator humano codificado | 39,9% e 11,3% |
 
-As horas totais do PIC não separaram acidentes fatais de não fatais. As horas no
-tipo da aeronave apontaram proteção, mas o manuscrito trata esse achado como
-sugestivo: o dado falta em 32.2% dos acidentes e o efeito perde força na imputação
-múltipla. As maiores razões de chances do modelo ficaram com a fase de voo e o tipo
-de operação.
+As estimativas apontam para menor chance de morte com mais experiência, mas os dois
+intervalos de confiança incluem 1. O estudo não permite afirmar que a experiência
+reduz a gravidade do acidente, nem que há relação de causa.
 
-## Figuras
+### O que mudou
 
-![Gráfico de barras com a porcentagem de acidentes fatais em cada faixa de horas totais do PIC: menos de 100, 100 a 500, 500 a 1000, 1000 a 5000 e 5000 ou mais](figuras/fig1_letalidade_faixa.png)
+| | Primeira versão (este repositório) | Revisão |
+|---|---|---|
+| Registros | 819, 195 fatais | 800, 199 fatais |
+| Horas totais | OR 0,91 por ln(horas), p=0,071 | OR 0,93 por duplicação, p=0,100 |
+| Horas no tipo | OR 0,82 por ln(horas), p=0,002 | OR 0,94 por duplicação, p=0,104 |
 
-**Fig. 1.** Letalidade bruta por faixa de horas totais do PIC, sem ajuste, com IC95%
-binomial e o n de cada faixa. O manuscrito registra 24%, 21%, 29%, 25% e 23% de
-acidentes fatais, da faixa <100 h à faixa ≥5000 h.
+As duas colunas usam escalas diferentes para as horas, então os ORs não se comparam
+diretamente. A principal mudança é que a proteção atribuída às horas no tipo deixou
+de ser estatisticamente significativa.
 
-![Gráfico de floresta com as razões de chances ajustadas de acidente fatal e seus IC95%, em escala logarítmica, com linha vertical tracejada em 1: ano, bimotor, ln(horas totais do PIC), motor a turbina, quatro fases de voo e três tipos de operação](figuras/fig3_forest.png)
+## Arquivos da primeira versão
 
-**Fig. 3.** Razões de chances ajustadas de acidente fatal na regressão logística
-multivariável (N=796), com IC95% por erro-padrão robusto por acidente, em escala
-logarítmica. A linha tracejada marca OR=1. Fase de voo contra aproximação/pouso,
-operação contra privada, motor a turbina contra pistão e horas totais por ln(horas). Os valores
-estão na Tabela 2 do manuscrito.
-
-![Curvas da probabilidade ajustada de acidente fatal em função das horas de voo do PIC: horas no tipo em linha contínua verde e horas totais em linha tracejada cinza](figuras/fig5_tipo_vs_total.png)
-
-**Fig. 5.** Probabilidade ajustada de acidente fatal em função das horas no tipo
-(linha contínua, p=0.002) e das horas totais (linha tracejada, p=0.07).
-
-As outras duas figuras do manuscrito estão em [`figuras/`](figuras).
+`manuscrito.*`, `resultados.md`, `dataset_analitico.csv`, `horas_voo.json` e
+[`figuras/`](figuras) ficam no repositório como registro histórico.
 
 ## Como reproduzir
 
-O repositório inclui `dataset_analitico.csv`, então você refaz tabelas e figuras sem
-baixar PDFs. Use Python 3.12; o `requirements.txt` fixa as versões que produziram os
-resultados.
+Os comandos abaixo refazem a **primeira versão**, já superada, a partir de
+`dataset_analitico.csv`. Eles não reproduzem os números da revisão, cujo código está
+no [Mendeley Data](https://doi.org/10.17632/cztmk38x77.1). Use Python 3.12; o
+`requirements.txt` fixa as versões usadas.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
@@ -114,33 +109,35 @@ whether **pilot-in-command (PIC) flight experience** is associated with the
 Brazil (2007–2024)**. Data come from the final reports and open data of the
 Brazilian Aeronautical Accident Investigation and Prevention Center (**CENIPA**).
 
-This repository contains the full pipeline — web scraping, PDF text and
-flight-hour extraction, dataset assembly, statistical analysis — together with
-the de-identified analytic dataset, the figures, and the manuscript.
+This repository contains the pipeline, de-identified dataset, figures and manuscript
+of the **first version** of the analysis, superseded by the September 2026 revision.
 
-### Key findings
+> **The results have changed.** The first version linked some reports to the wrong
+> aircraft. After correction, the association between experience and fatality is
+> inconclusive. The findings below come from the revision. The files in this
+> repository are still those of the first version: do not cite results from them.
 
-- Among **819** GA airplane accidents (195 fatal, 23.8%), **total** PIC flight
-  hours were **not** associated with accident fatality (adjusted OR 0.91 per
-  ln-hour, 95% CI 0.83–1.01), with **no "killing-zone" nonlinearity**.
-- Experience **specific to the accident aircraft type** was protective
-  (OR 0.82 per ln-hour, 95% CI 0.72–0.93, p = 0.002), though this signal
-  attenuated under multiple imputation of its 32% missing values.
-- Severity was dominated by **flight phase** (cruise/manoeuvre ≫ approach/landing)
-  and **type of operation** (agricultural/instruction less lethal than private).
-- Accidents with **human contributing factors** were ~4× as lethal (40% vs 10%).
+### Key findings (September 2026 revision)
+
+Code and aggregate results of the revision are available from
+[Mendeley Data, V1](https://doi.org/10.17632/cztmk38x77.1).
+
+- The revised sample has **800** accident-aircraft records from 800 occurrences,
+  199 of them fatal (24.9%).
+- **Total** PIC hours: adjusted OR 0.93 per doubling of hours
+  (95% CI 0.85–1.01; p=0.100; n=764).
+- **In-type** hours: adjusted OR 0.94 per doubling
+  (95% CI 0.86–1.01; p=0.104; n=676).
+- Both intervals include 1, so the study does not support a claim that experience
+  lowers accident severity. No departure from log-linearity was detected (p=0.452).
+- Flight phase and type of operation had the strongest adjusted associations with
+  fatality (cruise OR 4.45 vs approach/landing; instruction OR 0.29 vs private).
+- The first version reported a protective in-type association (OR 0.82 per ln-hour,
+  p=0.002). That result does not hold after the linkage correction.
 
 > Design note: the study models severity **conditional on an accident**; it does
 > not estimate accident *rates*, which would require exposure data absent from the
-> registry. See the manuscript's Discussion for this limitation.
-
-![Forest plot of adjusted odds ratios for a fatal accident with 95% CIs on a log scale and a dashed vertical line at 1: year, multi-engine, ln(PIC total hours), turbine engine, four flight phases and three types of operation](figuras/fig3_forest.png)
-
-**Fig. 3.** Adjusted odds ratios for a fatal accident from the multivariable
-logistic regression (N=796), with cluster-robust 95% CIs, on a log scale. The
-dashed line marks OR=1. Flight phase vs approach/landing, operation vs private,
-turbine vs piston engine, and total hours per ln-hour. Values are in Table 2 of
-the manuscript.
+> registry.
 
 ### Repository structure
 
@@ -160,7 +157,7 @@ the manuscript.
 ├── links_reais.json        # report catalogue (number, registration, date, PDF links)
 ├── figuras/                # figures (PNG, 300 dpi)
 ├── manuscrito.md           # manuscript (Markdown source)
-├── manuscrito.docx         # manuscript (formatted, submission-ready)
+├── manuscrito.docx         # manuscript (formatted, first version)
 ├── manuscrito.tex          # manuscript (LaTeX, elsarticle)
 ├── referencias.bib         # references (BibTeX)
 ├── requirements.txt
@@ -188,8 +185,8 @@ pip install -r requirements.txt
 ```
 
 #### Re-run the analysis only (no large downloads)
-The de-identified `dataset_analitico.csv` is included, so you can reproduce all
-results, tables and figures directly:
+The de-identified `dataset_analitico.csv` is included, so you can reproduce the
+results, tables and figures of the superseded first version:
 
 ```bash
 python analise.py        # → resultados.md + figuras/*.png (300 dpi)
