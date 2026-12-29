@@ -1,5 +1,7 @@
 # Resultados — Experiência do PIC e severidade (aviação geral BR, 2007–2024)
 
+> **Superseded / Superado.** First version of the analysis, with some reports linked to the wrong aircraft. Do not cite these results. Corrected results: [README](README.md) and https://doi.org/10.17632/cztmk38x77.1
+
 N total no dataset: 819 | fatais: 195 (23.8%)
 Com h_total: 800 | com h_tipo: 555
 

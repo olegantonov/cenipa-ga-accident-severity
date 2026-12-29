@@ -1,5 +1,7 @@
 # Pilot flight experience and accident severity in Brazilian general aviation: a register-based analysis of CENIPA final reports (2007–2024)
 
+> **Superseded / Superado.** First version of the analysis, with some reports linked to the wrong aircraft. Do not cite these results. Corrected results: [README](README.md) and https://doi.org/10.17632/cztmk38x77.1
+
 **Authors:** Daniel Marques¹*
 
 ¹ Universidade de Brasília (UnB), Brasília, Brazil

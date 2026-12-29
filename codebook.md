@@ -1,5 +1,7 @@
 # Codebook — `dataset_analitico.csv`
 
+> **Superseded / Superado.** First version of the analysis, with some reports linked to the wrong aircraft. Do not cite these results. Corrected results: [README](README.md) and https://doi.org/10.17632/cztmk38x77.1
+
 Uma linha por **aeronave-acidente** da **aviação geral brasileira (aviões)**, período
 **2007–2024** (dados abertos atualizados do CENIPA, 2007–2025).
 N = 819 acidentes (195 fatais / 624 não-fatais).
